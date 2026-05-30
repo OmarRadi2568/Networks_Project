@@ -38,10 +38,12 @@ public class GIUClient {
             if (initialCmd.equals("CONNECT")) {
                 break;
             }
-            System.out.println("System Restrict: Direct socket operations disabled until 'CONNECT' sequence called.");
+            System.out.println("Status: [AWAITING_HANDSHAKE] Binding to specific network interface...");
         }
 
         System.out.println("Opening client execution line... Routing toward: " + SERVER_IP + ":" + PORT);
+        String serverIP = "192.168.1.33"; // <-- REPLACE THIS with the Server Laptop's actual IPv4 address from ipconfig
+        InetSocketAddress bindAddress = new InetSocketAddress(serverIP, PORT);
 
         try (DatagramSocket clientSocket = new DatagramSocket()) {
             InetAddress serverAddress = InetAddress.getByName(SERVER_IP);
