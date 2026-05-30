@@ -14,7 +14,7 @@ public class GIUClient {
     // =========================================================================
     // MANDATORY TEAM CONFIGURATION PARAMETERS (UPDATE THESE)
     // =========================================================================
-    private static final String SERVER_IP = "192.168.1.5"; // Target Host Remote Physical Address
+    private static final String SERVER_IP = "192.168.1.33"; // Target Host Remote Physical Address
     private static final int PORT = 3819;                 // Hardcoded derived port
     private static final String LEADER_ID = "19003819";   // Team Leader Student ID
     private static final int DIGIT_SUM = 28;              // Sum of last digits of all members
