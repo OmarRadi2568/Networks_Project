@@ -2,18 +2,8 @@ import java.io.*;
 import java.net.*;
 import java.util.Scanner;
 
-/**
- * CNET101: Computer Networks - Spring 2026 Project
- * GIU-Net: UDP Chat Application
- * * PORT DERIVATION FORMULA:
- * Take the last 4 digits of the Leader's ID. If below 1024, add 1000.
- * Example: Leader ID 20012345 -> Last 4 digits = 2345 (>= 1024) -> Port = 2345
- */
-public class GIUServer {
 
-    // =========================================================================
-    // MANDATORY TEAM CONFIGURATION PARAMETERS (UPDATE THESE)
-    // =========================================================================
+public class GIUServer {
     private static final int PORT = 3819;               // Hardcoded derived port
     private static final String LEADER_ID = "19003819"; // Team Leader Student ID
     private static final int DIGIT_SUM = 28;            // Sum of last digits of all members
@@ -33,9 +23,7 @@ public class GIUServer {
         try (DatagramSocket serverSocket = new DatagramSocket(PORT)) {
             byte[] receiveBuffer = new byte[BUFFER_SIZE];
 
-            // =================================================================
-            // PHASE 1: MANDATORY HANDSHAKE VERIFICATION
-            // =================================================================
+            //Hanshake Verification (Mandatory)
             System.out.println("Status: [AWAITING_HANDSHAKE] Listening on port " + PORT + "...");
             DatagramPacket handshakePacket = new DatagramPacket(receiveBuffer, receiveBuffer.length);
             serverSocket.receive(handshakePacket);
@@ -52,19 +40,17 @@ public class GIUServer {
 
             String expectedHandshake = "HELLO-GIU-" + LEADER_ID + "-" + DIGIT_SUM;
 
-            if (rxSeq != 0 || !handshakePayload.equals(expectedHandshake)) {
+            if (rxSeq != 0 || !handshakePayload.equals(expectedHandshake)) { //Seq has to be zero as its the handshake
                 System.err.println("Security Alert: Threat/Mismatch Detected. Dropping frame.");
-                sendPacket(serverSocket, clientAddress, clientPort, 0, "REJECTED");
-                return; // Exits main, try-with-resources closes the socket cleanly
+                sendPacket(serverSocket, clientAddress, clientPort, 0, "REJECTED");//indicates rejected packet
+                return; // Exits main
             }
 
-            // Connection Authenticated -> Reply with confirmation token
+            // Authentication only reached if the previous if-block wasnt executed -> correct seq no. & payload
             System.out.println("Status: [AUTHENTICATED] Custom identification structure matched.");
             sendPacket(serverSocket, clientAddress, clientPort, 0, "OK-GIU-" + LEADER_ID + "-" + DIGIT_SUM);
 
-            // =================================================================
-            // PHASE 2: BI-DIRECTIONAL ASYNCHRONOUS CHAT ENGINE
-            // =================================================================
+            //Asking the user to enter a message after connection was established
             System.out.println("\nSession Status: [ACTIVE] Type messages below. Type 'EXIT' to disconnect.");
             System.out.print("> ");
 
@@ -83,9 +69,10 @@ public class GIUServer {
                             int seq = ((rxBuf[0] & 0xFF) << 8) | (rxBuf[1] & 0xFF);
                             String payload = new String(rxBuf, 2, inPacket.getLength() - 2, "UTF-8").trim();
 
+                            //Closing connection
                             if (payload.equals("EXIT")) {
                                 System.out.println("\n[Connection closed by remote.]");
-                                serverSocket.close(); // Explicitly adhere to Section 4.5.3 teardown rule
+                                serverSocket.close();
                                 System.exit(0);
                             }
 
@@ -146,7 +133,7 @@ public class GIUServer {
         byte[] payloadBytes = payload.getBytes("UTF-8");
         byte[] packetBytes = new byte[2 + payloadBytes.length];
 
-        packetBytes[0] = (byte) ((seq >> 8) & 0xFF);
+        packetBytes[0] = (byte) ((seq >> 8) & 0xFF);//the 0xFF converts bit to unsigned before bit manipulation to avoid errors
         packetBytes[1] = (byte) (seq & 0xFF);
         System.arraycopy(payloadBytes, 0, packetBytes, 2, payloadBytes.length);
 
@@ -155,7 +142,7 @@ public class GIUServer {
         GIULogger.log("SEND", packetBytes, System.currentTimeMillis());
     }
 
-    // Implements Section 4.5.2 Stop-and-Wait Retransmission Timer
+    // Implementing Stop-and-Wait Retransmission Timer
     private static void sendWithRetransmission(DatagramSocket socket, InetAddress addr, int port, int seq, String msg) throws IOException {
         int attempts = 0;
         boolean acked = false;
